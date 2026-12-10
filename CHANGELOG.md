@@ -1,5 +1,14 @@
 # MD Style Lab: what's new
 
+## v1.4 (December 2026): Polish
+Why: a render can follow every style number and still look cheap (tiny HUD text, dark muddy scenes, too many colours, hero not clearest). v1.4 adds checks that measure that, for every style and topic.
+- New `skills/polish/SKILL.md`: the universal premium-on-a-phone bar (one hero, text sizes, colour/light, 3D materials, motion, self-review at phone size).
+- New polish gate `skills/qa-critic/scripts/polish.mjs`, run by `qa.mjs` (and alone): smallest text, text pieces at once, text share, app safe zones (from the scene page); murky, flat, hook frame, hero-vs-background focus (from the MP4); `--look NAME` grades colour punch, colour count, background focus and complexity against measured bands. Calibrated so the real reference video passes.
+- New `presets/LOOKS.md` + `LOOKS.json`: a look for each kind of video (STUDIO-GLOSS measured from a real reference; WARM-CARE, DARK-CINEMA, BLUEPRINT-TECH, PAPER-DOC as recipes to be measured).
+- New `presets/extra/SCALE.md`: the "what happens if you push X to the extreme" escalation style, measured.
+- `overlays.js`: new `stat()` (hero number + small label) and automatic text size floors (label 48, bracket 56, numbers 90).
+- AGENTS rule 22, render-engine phone-size contact sheet, scene-3d STUDIO-GLOSS rig, shot-director rule 11, full-video-maker Step 0, prompts E19-E20.
+
 ## v1.3 (December 2026): Style Master
 - New skill `skills/style-master/`: learn a style deeply from reference videos, then make new videos on any topic in that style.
 - **Ears** `hear.mjs`: measures every sound-effect event (even under the narrator), the ambience/music bed, loudness and how sounds sit against the voice; draws spectrograms and event pictures.

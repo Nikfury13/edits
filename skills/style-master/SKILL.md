@@ -58,6 +58,8 @@ Prove you understood: for the 3 most characteristic events run `node skills/styl
 
 **A6. Write the style file** `styles/<STYLE>_STYLE.md` with these sections: 1 Identity and pace · 2 Look and complexity budget (numbers + layer list) · 3 Camera grammar (vocabulary, speeds, easing, size/angle habits) · 4 Sonic signature + the cause table · 5 Voice persona (numbers + chosen voice + delivery rules) · 6 Script DNA · 7 Captions and overlays · 8 Transitions · 9 Cast and props (invent your own; never copy characters) · 10 Never-do list · 11 `TARGETS:` line (the key bands from `_DNA.json`) · 12 Lessons. Then save it as a reusable skill with the pack's style-cloner step 4c (`skills/style-cloner/SKILL.md`), and add the line "also follow skills/style-master/SKILL.md phase B".
 
+**A6b. Look bands (v1.4).** If the refs are a new kind of look, write its measured look numbers (brightness, saturation, paletteEntropy, dofRatio, accentCoverage, complexityIndex from `dna/*.look.md`) into `presets/LOOKS.json` as a new look, so `polish.mjs --look <NAME>` can grade any future video against it.
+
 **A7. Self-test the DNA.** Build a 10 s test clip in the style, run `dna.mjs compare`. If the score is under 70 the DNA or your reading is off: fix before making real videos.
 
 Adding more references later: put them in the folder and re-run A2 to A6. Nothing else needs upgrading.
@@ -93,7 +95,7 @@ Adding more references later: put them in the folder and re-run A2 to A6. Nothin
 node skills/qa-critic/scripts/qa.mjs ...                      # pack checks
 node skills/style-master/scripts/dna.mjs compare renders/<p>/final.mp4 styles/<STYLE>_DNA.json
 ```
-Target score >= 85. Apply the printed FIXES, re-render, re-grade (max 3 rounds, then report what is still off). Then do the human-style review: look at 12 frames across the video (`webapp-testing` screenshots or `compare.jpg`), and look at the new video's spectrogram next to a reference's: shape of density, bed and tails should feel like the same family.
+Target score >= 85, and the polish gate in qa.mjs must also PASS. Apply the printed FIXES, re-render, re-grade (max 3 rounds, then report what is still off). Then do the human-style review: look at 12 frames across the video (`webapp-testing` screenshots or `compare.jpg`), and look at the new video's spectrogram next to a reference's: shape of density, bed and tails should feel like the same family.
 
 **B9. Close out.** Append one line per problem found to Lessons in the style file; update `renders/LOG.md` and `STATUS.md`; add the score. Reply in short plain English: file path, score, what is still imperfect.
 

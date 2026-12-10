@@ -23,6 +23,8 @@ It checks:
 - **deterministic frames** (the scene is drawn at 3 times, then jumped around in time, then redrawn: the pictures must be identical, otherwise the scene uses a real clock, a CSS animation or unseeded random and the render will flicker);
 - cut-off text and text overlapping other text, checked every 0.25 s inside the live scene.
 
+- **Polish gate (v1.4, every style):** smallest text on screen (40 px), at most 3 text pieces at once, text share of the frame, text out of the app zones (needs `--page`); not murky, enough contrast, hook frame (one clear hero, centred, not cut by the sides), hero sharper than the background. Add `--look STUDIO-GLOSS` (or another look in `presets/LOOKS.json`) to also grade colour punch, colour count, background focus and complexity against that look's measured bands. Run alone: `node skills/qa-critic/scripts/polish.mjs <mp4> --page <scene.html> --look <LOOK>`.
+
 It writes `<name>_qa/report.md` and `compare.jpg` (render frames on top, reference frames below).
 
 ## 2. Eye check (always: look at compare.jpg)
@@ -37,9 +39,10 @@ Score each 1-10 against the references, one line of evidence each:
 | Sound | voice natural and on pace, SFX on the exact moment, music under the voice |
 | Script | follows the style file's formula, the hook lands in the first 3 s |
 
-**Pass = every automatic check PASS and every eye score 8 or higher.**
+**Pass = every automatic check PASS (polish included) and every eye score 8 or higher.**
 
 ## 3. Fix loop (max 3 rounds)
+Fix order for polish failures: text size/clutter, then hook frame, then murky/flat, then hero focus, then look bands (details in `skills/polish/SKILL.md`).
 1. List each failure as a concrete fix in shot-plan language ("shot 3 at 5.4 s: label covers the headline, so move the label to the bottom-left of the card").
 2. Fix the scene and re-render. For small fixes, render only the broken part with `--from` and `--to`.
 3. Run QA again.

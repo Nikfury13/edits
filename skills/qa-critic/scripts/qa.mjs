@@ -207,6 +207,10 @@ if (a.page) {
   } catch (e) { check('Text check', null, 'skipped: ' + e.message); }
 }
 
+// 7b polish gate (v1.4): text size, clutter, safe zones, murky/flat frames, hook frame, hero focus. Same for every style.
+try { const { polish } = await import('./polish.mjs'); await polish({ file, page: a.page, check, opts: { ...(a['min-text'] ? { minText: +a['min-text'] } : {}), ...(a['max-text'] ? { maxText: +a['max-text'] } : {}) } }); }
+catch (e) { check('Polish gate', null, 'skipped: ' + e.message); }
+
 // 8 side-by-side compare sheet for the eye check (render top row, references bottom row)
 const N = 6, tiles = [];
 const grab = (src, t, i, tag) => { const p = path.join(outDir, `${tag}${i}.jpg`); run('ffmpeg', ['-v', 'error', '-y', '-ss', String(t), '-i', src, '-frames:v', '1', '-vf', `scale=-2:360,drawtext=text='${tag} ${t.toFixed(1)}s':x=6:y=6:fontsize=18:fontcolor=white:box=1:boxcolor=black@0.6`, p]); return p; };

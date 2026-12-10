@@ -10,6 +10,9 @@
 //   ov.label({ x: 540, y: 600, text: 'centre of gravity', from: 2, to: 4 });                    // pop-in text pill
 //   ov.pulse({ x: 540, y: 800, r: 60, from: 3, to: 4.2 });                                      // expanding ring (impact, "look here")
 //   ov.counter({ x: 540, y: 400, from: 1, to: 5, value: [0, 40], suffix: '%' });                // number that counts up
+//   ov.stat({ y: 330, from: 2, to: 5, prefix: '\u00d7', value: [1, 300], caption: 'air pressure' });   // HERO NUMBER + small label under it (v1.4). Use this instead of a HUD panel.
+//   Text floors (v1.4): label >= 48 px, bracket text >= 56, counter/stat number >= 90, stat caption >= 48. Smaller values are raised automatically, because
+//   anything smaller is unreadable on a phone (the QA polish gate fails text under 40 px tall).
 // Timing: each piece eases in over `in` seconds (default 0.25) and out over `out` (default 0.2). Use the words.json times for from/to.
 (function () {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -48,7 +51,7 @@
         });
       },
       bracket(o) {
-        const { x1, x2, y, label = '', color = '#e0262d', size = 64, tick = 34, width = 10, textColor = '#7a2cff' } = o;
+        const { x1, x2, y, label = '', color = '#e0262d', size: size0 = 64, tick = 34, width = 10, textColor = '#7a2cff' } = o, size = Math.max(56, size0);
         return add(o, g => {
           const line = mk('line', { stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }, g), t1 = mk('line', { stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }, g), t2 = mk('line', { stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
           const tx = mk('text', { 'text-anchor': 'middle', style: `${font};font-size:${size}px;fill:${textColor};paint-order:stroke;stroke:#fff;stroke-width:8px;stroke-linejoin:round` }, g); tx.textContent = label;
@@ -69,7 +72,7 @@
         });
       },
       label(o) {
-        const { x, y, text, size = 54, bg = '#ffffff', fg = '#16202a', pad = 26 } = o;
+        const { x, y, text, size: size0 = 54, bg = '#ffffff', fg = '#16202a', pad = 26 } = o, size = Math.max(48, size0);
         return add(o, g => {
           const r = mk('rect', { fill: bg, rx: 22, style: shadow }, g), tx = mk('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', style: `${font};font-size:${size}px;fill:${fg}` }, g); tx.textContent = text;
           const w = Math.max(80, text.length * size * 0.56 + pad * 2), h = size + pad * 1.2;
@@ -84,13 +87,30 @@
         });
       },
       counter(o) {
-        const { x, y, value = [0, 100], suffix = '', prefix = '', size = 120, color = '#ffffff', decimals = 0 } = o;
+        const { x, y, value = [0, 100], suffix = '', prefix = '', size: size0 = 120, color = '#ffffff', decimals = 0 } = o, size = Math.max(90, size0);
         return add(o, g => {
           const tx = mk('text', { 'text-anchor': 'middle', style: `${font};font-size:${size}px;fill:${color};paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:10px;stroke-linejoin:round` }, g);
           return (v, t) => { const k = E.outCubic(clamp((t - o.from) / Math.max(0.3, (o.to - o.from) * 0.7))); tx.setAttribute('x', x); tx.setAttribute('y', y); tx.textContent = prefix + (value[0] + (value[1] - value[0]) * k).toFixed(decimals) + suffix; };
         });
       },
+      // HERO NUMBER: a big number that counts up (or shows `text`) with a small spaced-out label under it, near the top of the frame.
+      // This is the look of "x300 AIR PRESSURE" / "966,820 tons WEIGHT". One stat at a time; never stack several.
+      stat(o) {
+        const { x = 540, y = 330, value, text, prefix = '', suffix = '', decimals = 0, caption = '', size: size0 = 150, captionSize: cs0 = 52, color = '#ffffff', capColor = '#ffffff', commas = true } = o, size = Math.max(90, size0), captionSize = Math.max(48, cs0);
+        return add(o, g => {
+          const num = mk('text', { 'text-anchor': 'middle', style: `${font};font-size:${size}px;fill:${color};paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:12px;stroke-linejoin:round` }, g);
+          const cap = mk('text', { 'text-anchor': 'middle', style: `${font};font-size:${captionSize}px;letter-spacing:6px;fill:${capColor};paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:8px;stroke-linejoin:round` }, g);
+          cap.textContent = String(caption).toUpperCase(); cap.setAttribute('y', Math.round(captionSize * 1.35));
+          return (v, t) => {
+            const k = Array.isArray(value) ? E.outCubic(clamp((t - o.from) / Math.max(0.3, (o.to - o.from) * 0.6))) : 1;
+            const n = Array.isArray(value) ? value[0] + (value[1] - value[0]) * k : value;
+            const str = text ?? (decimals === 0 && commas ? Math.round(n).toLocaleString('en-US') : (+n).toFixed(decimals));
+            num.textContent = prefix + str + suffix;
+            g.setAttribute('transform', `translate(${x} ${y}) scale(${(0.8 + 0.2 * v.pop).toFixed(3)})`);
+          };
+        });
+      },
     };
   }
-  window.Overlays = { layer, ease: E, clamp };
+  window.Overlays = { layer, ease: E, clamp, MIN: { label: 48, bracket: 56, number: 90, caption: 48 } };
 })();

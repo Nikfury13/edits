@@ -11,6 +11,9 @@ A style file alone is a nice demo. This turns it into a channel: one line from t
 `styles/<STYLE>_PROMPT.md` (made by style-cloner and passed QA on a demo). Optional: a topic, a length, how many videos.
 If no style is named, ask which one, listing the files in `styles/`.
 
+## Step 0. Look
+If the user named a style, use it. Otherwise pick the look for the topic from `presets/LOOKS.md` (for example STUDIO-GLOSS for "what happens if..." and science, DARK-CINEMA for history) and read `skills/polish/SKILL.md`. Write `LOOK: <NAME>` in STATUS.md.
+
 ## Step 1. Story finder
 Find 5 candidate stories, then pick the best one. A good story:
 - fits the style's Script Formula (section 9): "everyone laughed, then disaster" + a mechanism for Rick's, one strange chain of events for Zack D., a myth or a design decision explained for Vox, a famous escape/heist/disappearance minute by minute for Fern;
@@ -37,7 +40,7 @@ Follow `skills/voice-director`, then `skills/render-engine` exactly: voice first
 Keep characters consistent: define each character once (one SVG/JS function or one model) and reuse it in every shot.
 
 ## Step 5. QA
-Follow `skills/qa-critic`. A full video only ships after it passes.
+Follow `skills/qa-critic` (the polish gate runs inside it; pass `--page` and, when you used a look with measured bands, `--look <NAME>` through `polish.mjs`). A full video only ships after it passes.
 
 ## Step 6. Upload pack (write `renders/<project>/upload.md`)
 - **Title:** 3 options in the channel's title pattern (style file section 10), each under 60 characters, plus one emoji if the channel uses them.

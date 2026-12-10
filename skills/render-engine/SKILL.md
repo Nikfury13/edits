@@ -26,6 +26,7 @@ If Kokoro can't install, tell the user. Never fall back to the robotic system vo
 Own voiceover from the user (their voice or ElevenLabs): `voice-import.mjs <audio> <script.json> <outDir>` instead of tts.mjs (same output files). No voiceover: see skills/voice-director section 6.
 
 ## 2. Scene
+**First read `skills/polish/SKILL.md`** (text sizes, one hero, light, colour). If there is no learned style for the topic, pick a look in `presets/LOOKS.md` and write `LOOK: <NAME>` in STATUS.md. Hero numbers: `ov.stat(...)`, never a HUD panel. Every label in HTML/SVG, never inside the WebGL canvas.
 Pick the template from the style file's MODE line:
 - **CODE** (Vox, maps, object stories): `template/scene.html` (+ `skills/scene-3d` for 3D).
 - **EXPLAINER** (continuous "how it works" styles: no hard cuts, one camera path, annotations on the spoken words): `template/explainer.html` + `template/overlays.js`. GSAP-free; `camera([...])` for the one continuous move, `Overlays` for arrows, dimension brackets ("1/2"), dashed guide lines, labels, pulses and counters, `softCut()` for the 5-frame blur dissolve, `captionsByBeat(WORDS, beat)` for 1-3 word captions, `sfx(name, at)` for sounds. Put pictures or a Three.js canvas (drawn inside `onSeek`) in `#world`. `Overlays.layer(world)` follows the camera, `Overlays.layer(stage)` stays fixed on screen.
@@ -67,6 +68,7 @@ Real photos: `node skills/render-engine/scripts/photos.mjs "<name + year>" rende
 node skills/render-engine/scripts/render.mjs renders/<project>/scene.html renders/<project>/preview.mp4 --stills 0,1.5,4,7,10
 ```
 Look at the PNGs in `renders/<project>/stills/`. Fix anything wrong before rendering video.
+**Phone-size check (mandatory):** make a contact sheet at about 300 px per frame and judge it like a viewer on a phone: `ffmpeg -pattern_type glob -i 'renders/<project>/stills/*.png' -vf "scale=300:-1,tile=4x2" -frames:v 1 renders/<project>/phone.jpg` (on Windows list the still files with repeated `-i` instead of the glob). For each frame ask: what is the hero? can I read every word? is anything cut by an edge? is it bright and clean? Fix before the video render.
 
 ## 4. Sound
 Fastest: list sounds in the scene with `sfx('splash', 2.4)` (EXPLAINER template) or `window.SFX`, then `node skills/render-engine/scripts/autocue.mjs renders/<project>/scene.html renders/<project>/voice renders/<project>/cues.json --music renders/<project>/music.wav` (it drops anything over 4 effects in 4 seconds and reports missing sounds). Or write `renders/<project>/cues.json` by hand (format at the top of `mix.mjs`):

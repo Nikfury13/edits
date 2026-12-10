@@ -38,6 +38,9 @@ Tested HDRIs: `monochrome_studio_02` (neutral studio, product shots), `quarry_01
 **Zack D. (product macro):** studio HDRI for reflections + a key directional light with soft shadows + a cool rim light · `MeshPhysicalMaterial` (clearcoat 1 for plastic, transmission .9 for clear plastic or glass) · a real wood/concrete texture on the ground · slow push-ins · a 5-frame blur between shots.
 **Rick's (painted set, CODE fallback):** canvas-painted textures (stone, lacquer, bronze) or Poly Haven textures, warm hemisphere + sun, bright exposure (1.4+), lanterns · SVG characters pinned to 3D points with `vector.project(camera)`. For the real Rick's look use HYBRID.
 
+**STUDIO-GLOSS (hero object on a saturated colour field, the "what happens if..." look):** `scene.background` = one saturated gradient (CSS behind a transparent canvas, e.g. `#1F9CDE -> #51A9DB`), studio HDRI for reflections only (not as the visible background), one soft key + a cool rim light, a `ShadowMaterial` plane for the contact shadow, hero in `MeshPhysicalMaterial` (clearcoat 1 or transmission .9 + thickness), a real wood texture for the stand, slight DOF/vignette, hero centred and filling ~40% of the frame width. Macro shots (atoms, cutaways): the same backdrop colour, glossy two-colour spheres (`MeshPhysicalMaterial`, clearcoat 1, roughness .25), one slow push-in. Keep it to 3 colours per shot.
+**Never (v1.4):** flat unlit `MeshBasicMaterial` / `flatShading: true` heroes, a pure-black void, 6+ saturated colours in one shot, labels drawn inside the canvas.
+
 ## 4. Building blocks that work
 - **Sea:** a 900x900 plane with 220x220 segments, vertices moved by 4 summed sines of (x, z, t) every frame, then `computeVertexNormals()`. Slow in software rendering; fine on a Mac GPU.
 - **Cliffs/rocks:** a cylinder with the radius varied by sin(angle×5) and sin(angle×13) plus seeded noise.

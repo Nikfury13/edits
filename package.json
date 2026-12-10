@@ -1,6 +1,6 @@
 {
   "name": "md-style-lab",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "Money Degree Style Lab: copy any video style with Antigravity, free.",
@@ -12,6 +12,7 @@
     "tts": "node skills/render-engine/scripts/tts.mjs",
     "mix": "node skills/render-engine/scripts/mix.mjs",
     "qa": "node skills/qa-critic/scripts/qa.mjs",
+    "polish": "node skills/qa-critic/scripts/polish.mjs",
     "music": "node skills/render-engine/scripts/music.mjs",
     "photos": "node skills/render-engine/scripts/photos.mjs",
     "assets": "node skills/scene-3d/scripts/assets.mjs",
