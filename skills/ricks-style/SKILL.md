@@ -19,3 +19,4 @@ The style is already decoded for you by Money Degree: no reference videos and no
 5. **Check before showing anything:** run `skills/qa-critic/scripts/qa.mjs` and look at `compare.jpg`. If `refs/ricks/` has videos, compare your frames against them; otherwise check against the QA line of the style file. Then act as a strict critic: list anything cut off, floating, passing through something, or off-style, fix it and re-render until it's clean.
 6. **Save** as `renders/ricks_<topic>/demo.mp4` (or `full.mp4` for a full video) and reply in 3 short lines: file, QA result, anything off.
 7. **Learn:** add one line to the Lessons section of the style file for every mistake found.
+- **Polish (v1.4):** also read `skills/polish/SKILL.md` and run `qa.mjs` with `--page renders/<project>/scene.html` (it runs the polish gate). No text under 48 px, no HUD panels, max 3 text pieces, one hero. Not done until polish passes.

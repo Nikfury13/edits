@@ -21,3 +21,4 @@ also follow skills/style-master/SKILL.md phase B
    - **B8 Grade & QA:** Run `qa.mjs` (enforces `shot=2.1`, `maxShot=6`, `beat=0.47`, `wps=3.7`, `capY=0.70`, `lufs=-14`, `lra=3`, `tp=-1`, `aspect=9:16`) AND `dna.mjs compare` (target score >= 85). Verify `compare.jpg` and spectrogram against `refs/rickpro/dna/`.
 5. **Originality rule:** Copy the grammar only. Never copy reference characters, channel names, logos, audio, or script lines.
 6. **Save & learn:** Save demos as `renders/rickpro_<topic>/demo.mp4` and full videos as `final.mp4`. Append every lesson discovered to Section 12 of `styles/RICKPRO_STYLE.md`.
+- **Polish (v1.4):** also read `skills/polish/SKILL.md` and run `qa.mjs` with `--page renders/<project>/scene.html` (it runs the polish gate). No text under 48 px, no HUD panels, max 3 text pieces, one hero. Not done until polish passes.
