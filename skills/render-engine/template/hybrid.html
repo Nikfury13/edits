@@ -1,0 +1,204 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Style Lab hybrid scene</title>
+<!--
+  HYBRID template: one still image per shot (AI-generated, archive photo or a 3D render) + code for everything that
+  makes it feel edited: camera moves, the style's transitions, captions, titles, grain. Same render contract as scene.html.
+  Edit only the CONFIG block. Images go in assets/ next to this file (or any relative path).
+  Transitions measured on the originals (Dec 2026): Rick's Clips / Zack D. = fast whip or blur of ~5 frames (0.17 s),
+  Fern = slow fades and pushes, Vox papercut = hard cuts with paper slides.
+-->
+<script src="gsap.min.js"></script>
+<script src="characters.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&family=Inter:wght@700;800&display=swap" rel="stylesheet">
+<script src="voice/words.js"></script>
+<style>
+  html,body { margin:0; background:#000; overflow:hidden; }
+  #stage { position:relative; width:var(--w); height:var(--h); overflow:hidden; background:#000; }
+  .shot { position:absolute; inset:0; visibility:hidden; overflow:hidden; will-change:transform, filter; }
+  .shot img { position:absolute; left:50%; top:50%; width:100%; height:100%; object-fit:cover; transform-origin:50% 50%; }
+  .shot img.fg { object-fit:contain; }
+  .grain { position:absolute; inset:-50%; pointer-events:none; z-index:50; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .vig { position:absolute; inset:0; pointer-events:none; z-index:49; }
+  /* caption styles measured on the originals */
+  #cap { position:absolute; left:0; right:0; z-index:60; text-align:center; }
+  #cap .line { position:absolute; left:4%; right:4%; visibility:hidden; white-space:nowrap; }
+  /* measured Dec 2026 at 1080 wide: Rick's ~70 px heavy rounded white, thin black outline, soft shadow, centre at 70% height;
+     Zack D. ~70 px bold white, soft shadow, no outline, centre at 78% height. Lowercase as spoken. */
+  .cap-ricks .line span, .cap-rickpro .line span { font-family:'Nunito','Arial Rounded MT Bold','Inter',sans-serif; font-weight:900; font-size:calc(var(--w) * .066); color:#fff;
+      -webkit-text-stroke:calc(var(--w) * .0055) #111; paint-order:stroke fill; text-shadow:0 3px 8px rgba(0,0,0,.55); margin:0 .1em; padding-bottom:.12em; display:inline-block; letter-spacing:-.01em; }
+  .cap-zack .line span { font-family:'Helvetica Neue','Inter','Arial',sans-serif; font-weight:700; font-size:calc(var(--w) * .064); color:#fff;
+      text-shadow:0 2px 3px rgba(0,0,0,.8), 0 0 16px rgba(0,0,0,.5); margin:0 .1em; padding-bottom:.12em; display:inline-block; letter-spacing:-.01em; }
+  /* Fern-viral kinetic words: small lead word over a huge key word, bright white with a soft grey gradient and shadow */
+  .cap-fern .line span { font-family:'Inter','Helvetica Neue',sans-serif; font-weight:800; font-size:calc(var(--w) * .045); color:#fff;
+      background:linear-gradient(180deg,#fff 40%,#cfcfd4); -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter:drop-shadow(0 4px 12px rgba(0,0,0,.6)); margin:0 .12em; padding-bottom:.18em; line-height:1.2; display:inline-block; }
+  .cap-fern .line span.key { font-size:calc(var(--w) * .085); display:block; }
+  #chars { position:absolute; inset:0; z-index:20; pointer-events:none; }
+  .cctv { position:absolute; inset:3%; z-index:45; pointer-events:none; visibility:hidden; font-family:'Courier New',monospace; color:#e8e8e8; font-size:calc(var(--w) * .016); text-shadow:0 0 4px rgba(0,0,0,.8); }
+  .cctv .cn { position:absolute; width:4%; height:7%; border-color:rgba(255,255,255,.8); border-style:solid; }
+  .letterbox { position:absolute; left:0; right:0; height:0; background:#000; z-index:48; }
+  .cap-vox .line { display:flex; justify-content:center; }
+  .cap-vox .pill { background:rgba(20,20,20,.88); border-radius:14px; padding:10px 22px 14px; display:inline-block; }
+  .cap-vox .pill span { font-family:'Avenir Next','Helvetica Neue','Inter',sans-serif; font-weight:600; font-size:40px; color:#cfcfcf; margin:0 .12em; }
+  .cap-vox .pill span.on { color:#fff; }
+  /* title styles */
+  .title { position:absolute; left:0; right:0; text-align:center; z-index:55; visibility:hidden; }
+  .gold { font-family:'Bodoni 72','Didot','Georgia',serif; font-weight:700; letter-spacing:.06em; text-transform:uppercase; line-height:1.15; padding:0 .1em .2em;
+          background:linear-gradient(180deg,#F8E7A8 0%,#E2B850 45%,#B98A2E 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+          filter:drop-shadow(0 6px 18px rgba(0,0,0,.7)); display:inline-block; }
+  .typewriter { font-family:'Courier New','Courier',monospace; color:#EDE6D3; letter-spacing:.3em; text-transform:uppercase; text-shadow:0 3px 10px rgba(0,0,0,.8); display:inline-block; padding-bottom:.15em; }
+  .red { font-family:'Courier New','Courier',monospace; color:#E5484D; letter-spacing:.06em; text-shadow:0 3px 12px rgba(0,0,0,.85); display:inline-block; padding-bottom:.15em; }
+  .stamp { font-family:'Oswald','Bebas Neue','Impact','Arial Narrow',sans-serif; font-weight:700; text-transform:uppercase; color:#111; background:#F1E9D8;
+           padding:.08em .35em .16em; display:inline-block; box-shadow:0 14px 30px rgba(0,0,0,.35); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="shots"></div><svg id="chars"></svg><div class="cctv" id="cctv"><div class="cn" style="left:0;top:0;border-width:3px 0 0 3px"></div><div class="cn" style="right:0;top:0;border-width:3px 3px 0 0"></div><div class="cn" style="left:0;bottom:0;border-width:0 0 3px 3px"></div><div class="cn" style="right:0;bottom:0;border-width:0 3px 3px 0"></div><div id="cctvT" style="position:absolute;left:5%;top:4%"></div><div style="position:absolute;right:5%;bottom:4%">CAM 01 ● REC</div></div><div class="letterbox" id="lbT" style="top:0"></div><div class="letterbox" id="lbB" style="bottom:0"></div><div class="vig" id="vig"></div><div id="titles"></div><div id="cap"></div><div class="grain" id="grain"></div></div>
+<script>
+// ======================= CONFIG: the only part you edit =======================
+const CONFIG = {
+  W: 1080, H: 1920,               // 1920 x 1080 for 16:9
+  VA: 0.25,                       // the voice starts this many seconds into the mix (same as voiceAt in cues.json)
+  DUR: 6,                         // total length in seconds (voice length + VA + ~0.7)
+  transition: 'whip',             // whip (Rick's), blur (Zack D.), fade (Fern), cut (Vox papercut)
+  transDur: 0.17,                 // ~5 frames, measured on Rick's Clips / Zack D.; use 0.5-0.8 for fade
+  captions: 'ricks',              // ricks | rickpro | zack | vox | fern | none   (fern = small lead word + huge key word)
+  captionY: 0.70,                 // ricks/rickpro 0.70, zack 0.78, vox 0.76 (share of the frame height)
+  grain: 0.05, vignette: 0.35,
+  letterbox: 0,                   // Fern cinematic: 0.12 = 2.39:1 bars on a 16:9 frame
+  // Rick's Clips: AI images are EMPTY sets; the cast is drawn in code (characters.js) so it never changes between shots.
+  // Each entry: spec (hat, outfit, color, trim, mustache) + keys over time: [{t, x, y, h, expr, armL, armR, walk, flip, tilt}]
+  // x, y = feet position in pixels; h = character height in pixels. Values between keys are smoothly blended.
+  characters: [
+    // { spec: { hat: 'scholar', outfit: 'robe', color: '#2F5DA8' }, a: 0, b: 2, keys: [{ t: 0, x: 380, y: 1500, h: 900, expr: 'smug', armR: 'point' }] },
+  ],
+  cctv: [],                       // Fern: [[start, end, '2026-01-01 23:48:12']] adds a CCTV frame with a running clock
+  // one entry per shot: still image + a camera move. move: push | pull | left | right | up | down | tilt
+  // amount = how far the move goes (0.06 = 6 %), focus = point the push heads to (0-1, 0-1), shake: [start, end, strength] for impacts
+  shots: [
+    { src: 'assets/shot01.png', a: 0,   b: 2.0, move: 'push', amount: 0.08, focus: [0.5, 0.45] },
+    { src: 'assets/shot02.png', a: 2.0, b: 4.0, move: 'left', amount: 0.06 },
+    { src: 'assets/shot03.png', a: 4.0, b: 6.0, move: 'pull', amount: 0.07 },
+  ],
+  // optional titles: style gold | typewriter | red | stamp; y = share of height; typing:true types it out
+  titles: [
+    // { text: 'Flannan Isles', a: 0.3, b: 3.0, style: 'gold', y: 0.40, size: 150 },
+  ],
+};
+// ===================================================================================
+window.W = CONFIG.W; window.H = CONFIG.H; window.DUR = CONFIG.DUR;
+document.documentElement.style.setProperty('--w', CONFIG.W + 'px'); document.documentElement.style.setProperty('--h', CONFIG.H + 'px');
+const tl = gsap.timeline({ paused: true }), hooks = [], spans = []; window.CUTS = [];
+const showBetween = (el, a, b) => spans.push({ el, a, b });
+hooks.push(t => spans.forEach(s => { s.el.style.visibility = (t >= s.a && t < s.b) ? 'visible' : 'hidden'; }));
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;      // smooth in-out, never stops dead mid-shot
+document.getElementById('grain').style.opacity = CONFIG.grain;
+document.getElementById('vig').style.background = `radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,${CONFIG.vignette}) 100%)`;
+
+// ---- shots + camera moves + transitions
+const D = CONFIG.transition === 'cut' ? 0 : CONFIG.transDur, half = D / 2, root = document.getElementById('shots');
+CONFIG.shots.forEach((s, i) => {
+  const div = document.createElement('div'); div.className = 'shot'; root.appendChild(div);
+  const img = document.createElement('img'); img.src = s.src; div.appendChild(img);
+  let fg = null; if (s.fg) { fg = document.createElement('img'); fg.src = s.fg; fg.className = 'fg'; div.appendChild(fg); }   // optional cut-out foreground = parallax
+  const first = i === 0, last = i === CONFIG.shots.length - 1;
+  const a0 = first ? s.a : s.a - half, b0 = last ? s.b : s.b + half;
+  showBetween(div, a0, b0); if (!first) window.CUTS.push(s.a);
+  const amt = s.amount ?? 0.07, [fx, fy] = s.focus || [0.5, 0.5];
+  hooks.push(t => {
+    if (t < a0 || t >= b0) return;
+    const k = Math.min(1, Math.max(0, (t - a0) / (b0 - a0))), e = s.move === 'push' || s.move === 'pull' ? k : ease(k);
+    let sc = 1 + amt * 1.15, x = 0, y = 0, rot = 0;                               // start zoomed enough so pan moves never show an edge
+    if (s.move === 'push') sc = 1 + amt * 0.3 + amt * e;
+    if (s.move === 'pull') sc = 1 + amt * 1.3 - amt * e;
+    if (s.move === 'left') x = (0.5 - e) * amt * CONFIG.W;
+    if (s.move === 'right') x = (e - 0.5) * amt * CONFIG.W;
+    if (s.move === 'up') y = (0.5 - e) * amt * CONFIG.H;
+    if (s.move === 'down') y = (e - 0.5) * amt * CONFIG.H;
+    if (s.move === 'tilt') { rot = (e - 0.5) * 2.2; sc = 1 + amt; }
+    if (s.shake && t >= s.shake[0] && t < s.shake[1]) {            // impact / earthquake shake: shake: [start, end, strength 0-1]
+      const f = Math.floor(t * 30), fade = 1 - (t - s.shake[0]) / (s.shake[1] - s.shake[0]) * 0.6, amp = (s.shake[2] ?? .5) * 40 * fade;
+      x += Math.sin(f * 12.9898) * amp; y += Math.sin(f * 78.233) * amp; sc = Math.max(sc, 1.06);
+    }
+    const ox = (0.5 - fx) * (sc - 1) * CONFIG.W, oy = (0.5 - fy) * (sc - 1) * CONFIG.H;
+    img.style.transform = `translate(-50%,-50%) translate(${(x + ox).toFixed(1)}px,${(y + oy).toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+    if (fg) fg.style.transform = `translate(-50%,-50%) translate(${((x + ox) * 1.7).toFixed(1)}px,${((y + oy) * 1.7).toFixed(1)}px) scale(${(1 + (sc - 1) * 1.6).toFixed(4)})`;
+    // transitions: outgoing in the last half-transition, incoming in the first
+    let tx = 0, blur = 0, op = 1, zs = 1;
+    const out = !last && t > s.b - half ? (t - (s.b - half)) / D : 0, inn = !first && t < s.a + half ? 1 - (t - (s.a - half)) / D : 0;
+    if (CONFIG.transition === 'whip') { if (out) { tx = -ease(out) * CONFIG.W * 0.9; blur = out * 36; } if (inn) { tx = ease(inn) * CONFIG.W * 0.9; blur = inn * 36; } }
+    if (CONFIG.transition === 'blur') { if (out) { zs = 1 + out * .12; blur = out * 28; } if (inn) { zs = 1 + inn * .08; blur = inn * 28; } }
+    if (CONFIG.transition === 'fade') { if (inn) op = 1 - inn; }
+    div.style.transform = `translateX(${tx.toFixed(1)}px) scale(${zs.toFixed(3)})${CONFIG.transition === 'whip' && (out || inn) ? ' scaleX(1.08)' : ''}`;
+    div.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
+    div.style.opacity = op; div.style.zIndex = inn ? 2 : 1;
+  });
+});
+
+// ---- captions (style measured on the originals): ricks 1-2 words, zack 1-3, vox 1-3 in a pill
+const words = window.WORDS || [], cap = document.getElementById('cap');
+if (CONFIG.captions !== 'none' && words.length) {
+  cap.className = 'cap-' + CONFIG.captions; cap.style.top = (CONFIG.captionY * CONFIG.H - CONFIG.W * 0.045) + 'px';
+  const maxW = (CONFIG.captions === 'ricks' || CONFIG.captions === 'rickpro') ? 2 : CONFIG.captions === 'fern' ? 2 : 3, maxC = (CONFIG.captions === 'ricks' || CONFIG.captions === 'rickpro') ? 14 : 18;
+  const chunks = []; let cur = [];
+  words.forEach(o => { const len = cur.map(x => x.w).join(' ').length + o.w.length; if (cur.length && (cur.length >= maxW || len > maxC)) { chunks.push(cur); cur = []; } cur.push(o); if (/[.,:;!?]$/.test(o.w)) { chunks.push(cur); cur = []; } });
+  if (cur.length) chunks.push(cur);
+  chunks.forEach((c, i) => {
+    const line = document.createElement('div'); line.className = 'line'; cap.appendChild(line);
+    const box = CONFIG.captions === 'vox' ? Object.assign(document.createElement('div'), { className: 'pill' }) : line; if (box !== line) line.appendChild(box);
+    const a = c[0].t + CONFIG.VA, b = (chunks[i + 1]?.[0].t ?? c.at(-1).t + 0.9) + CONFIG.VA;
+    showBetween(line, a, Math.min(b, a + 2.5));
+    const keyIdx = CONFIG.captions === 'fern' ? c.reduce((m, o, j) => o.w.length > c[m].w.length ? j : m, 0) : -1;
+    c.forEach((o, j) => { const s = document.createElement('span'); s.textContent = o.w; if (j === keyIdx) s.classList.add('key'); box.appendChild(s);
+      const on = o.t + CONFIG.VA, off = (c[j + 1]?.t ?? (b - CONFIG.VA)) + CONFIG.VA; hooks.push(t => s.classList.toggle('on', t >= on && t < off)); });
+    tl.fromTo(line, { scale: .92, opacity: 0 }, { scale: 1, opacity: 1, duration: .08, ease: 'power2.out', immediateRender: false }, a);
+  });
+}
+
+// ---- the cast (Rick's): drawn in code on top of the empty AI sets
+const charRoot = document.getElementById('chars'); charRoot.setAttribute('viewBox', `0 0 ${CONFIG.W} ${CONFIG.H}`); charRoot.setAttribute('width', CONFIG.W); charRoot.setAttribute('height', CONFIG.H);
+(CONFIG.characters || []).forEach(c => {
+  const ch = window.MDCast.make(c.spec || {}); charRoot.appendChild(ch.el); showBetween(ch.el, c.a, c.b);
+  const keys = [...c.keys].sort((p, q) => p.t - q.t);
+  hooks.push(t => {
+    if (t < c.a || t >= c.b) return;
+    let k0 = keys[0], k1 = keys[0]; for (const k of keys) { if (k.t <= t) k0 = k; if (k.t > t) { k1 = k; break; } k1 = k; }
+    const u = k1 === k0 ? 0 : ease(Math.min(1, Math.max(0, (t - k0.t) / (k1.t - k0.t))));
+    const lerp = f => (k0[f] ?? keys[0][f] ?? 0) + (((k1[f] ?? k0[f] ?? 0) - (k0[f] ?? 0)) * u);
+    // the cast moves with the shot's camera push so it stays glued to the set
+    const shotNow = CONFIG.shots.find(s => t >= s.a && t < s.b); let sc = 1;
+    if (shotNow) { const kk = Math.min(1, Math.max(0, (t - shotNow.a) / (shotNow.b - shotNow.a))), amt = shotNow.amount ?? 0.07;
+      if (shotNow.move === 'push') sc = 1 + amt * 0.3 + amt * kk; else if (shotNow.move === 'pull') sc = 1 + amt * 1.3 - amt * kk; else sc = 1 + amt * 0.5; }
+    const [fx, fy] = shotNow?.focus || [0.5, 0.5];
+    const X = (lerp('x') - fx * CONFIG.W) * sc + fx * CONFIG.W, Y = (lerp('y') - fy * CONFIG.H) * sc + fy * CONFIG.H;
+    ch.draw(t, { x: X, y: Y, h: lerp('h') * sc, expr: k0.expr, armL: k0.armL, armR: k0.armR, walk: k0.walk, flip: k0.flip, tilt: lerp('tilt') });
+  });
+});
+// ---- CCTV overlay (Fern) and letterbox
+(CONFIG.cctv || []).forEach(([a, b, stamp]) => { showBetween(document.getElementById('cctv'), a, b);
+  const base = new Date(stamp.replace(' ', 'T') + 'Z').getTime();
+  hooks.push(t => { if (t >= a && t < b) document.getElementById('cctvT').textContent = new Date(base + (t - a) * 1000).toISOString().replace('T', '  ').slice(0, 21); }); });
+if (CONFIG.letterbox) { const h = CONFIG.letterbox * CONFIG.H; document.getElementById('lbT').style.height = h + 'px'; document.getElementById('lbB').style.height = h + 'px'; }
+
+// ---- titles
+const troot = document.getElementById('titles');
+CONFIG.titles.forEach(T => {
+  const wrap = document.createElement('div'); wrap.className = 'title'; wrap.style.top = (T.y * CONFIG.H) + 'px'; troot.appendChild(wrap);
+  const el = document.createElement('div'); el.className = T.style; el.style.fontSize = (T.size || 64) + 'px'; el.textContent = T.text; wrap.appendChild(el);
+  showBetween(wrap, T.a, T.b);
+  if (T.typing) hooks.push(t => { const n = Math.max(0, Math.min(T.text.length, Math.floor((t - T.a) * 26))); el.textContent = T.text.slice(0, n) || ' '; });
+  else tl.fromTo(el, { opacity: 0, scale: T.style === 'stamp' ? 1.3 : 1.06 }, { opacity: 1, scale: 1, duration: T.style === 'stamp' ? .18 : .9, ease: 'power2.out', immediateRender: false }, T.a);
+  tl.to(el, { opacity: 0, duration: .3, immediateRender: false }, T.b - .3);
+});
+hooks.push(t => { const f = Math.floor(t * 24); document.getElementById('grain').style.transform = `translate(${(f * 37) % 80}px, ${(f * 53) % 80}px)`; });
+
+window.seek = t => { tl.seek(Math.min(t, window.DUR - 1e-4), false); hooks.forEach(fn => fn(t)); };
+window.READY = Promise.all([document.fonts.ready, ...['900 40px Nunito', '800 40px Inter'].map(f => document.fonts.load(f).catch(() => 0)), ...[...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))]);
+window.seek(0);
+</script>
+</body>
+</html>

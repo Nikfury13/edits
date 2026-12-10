@@ -1,0 +1,258 @@
+<!doctype html>
+<html>
+<head>
+<!--
+  FERN CODE TEMPLATE (tested Dec 2026). Demo story: the Flannan Isles lighthouse keepers, 26 Dec 1900.
+  What it already does: 2.39:1 letterbox, red perspective-grid map card with RGB-glitch title and red labels pinned
+  to 3D points, wireframe build-in (glowing edge lines sweep in, then the solid render fades in), glossy chrome-white
+  mannequin (free three.js "Xbot" model) with its idle animation, over-the-shoulder shot, sea, cliffs, fog,
+  volumetric window beam, gold serif title, red typewriter line, film grain.
+  To make your own: copy to renders/<project>/scene.html, keep the tricks, replace the sets (island, ship, room)
+  and the shot list (SH) with your story, and lock every shot to your voice/words.js times.
+  Assets it expects in renders/<project>/assets/ (free, fetch them with skills/scene-3d/scripts/assets.mjs):
+    quarry_01_1k.hdr (assets.mjs hdri quarry_01), Xbot.glb (assets.mjs three Xbot), hardwood2_diffuse.jpg (any wood texture).
+-->
+
+<meta charset="utf-8">
+<title>FERN demo: the Flannan Isles lighthouse</title>
+<script src="gsap.min.js"></script>
+<script src="voice/words.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js","three/addons/":"./addons/"}}</script>
+<style>
+  html,body { margin:0; background:#000; overflow:hidden; }
+  #stage { position:relative; width:1920px; height:1080px; overflow:hidden; background:#030405; }
+  canvas#gl, canvas#wire { position:absolute; inset:0; width:1920px; height:1080px; }
+  canvas#gl { filter:contrast(1.1) saturate(.8); }
+  canvas#wire { z-index:2; mix-blend-mode:screen; }
+  .lb { position:absolute; left:0; right:0; height:130px; background:#000; z-index:9; }
+  .glitch { font-family:'Oswald','Bebas Neue','Impact','Arial Narrow',sans-serif; font-weight:700; letter-spacing:.12em; color:#fff; font-size:130px; text-transform:uppercase; padding-bottom:.15em; display:inline-block; }
+  .lbl { position:absolute; font-family:'Courier New',monospace; color:#ff4d4d; font-size:26px; letter-spacing:.2em; text-transform:uppercase; z-index:10; visibility:hidden; text-shadow:0 0 10px rgba(255,60,60,.6); padding-bottom:.15em; }
+  .grade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(20,60,70,.18), rgba(5,15,20,.30)); mix-blend-mode:multiply; z-index:5; }
+  .vig { position:absolute; inset:0; pointer-events:none; z-index:6; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,.62) 100%); }
+  .bars { position:absolute; left:0; right:0; height:0; background:#000; z-index:7; }
+  .grain { position:absolute; inset:-50%; pointer-events:none; opacity:.10; z-index:8; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .title { position:absolute; left:0; right:0; text-align:center; z-index:10; visibility:hidden; }
+  .gold { font-family:'Bodoni 72','Didot','Georgia',serif; font-weight:700; letter-spacing:.06em; text-transform:uppercase; line-height:1.15; padding:0 .1em .18em;
+          background:linear-gradient(180deg,#F8E7A8 0%,#E2B850 45%,#B98A2E 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+          filter:drop-shadow(0 6px 18px rgba(0,0,0,.7)); display:inline-block; }
+  .sub { font-family:'Courier New','Courier',monospace; color:#E9E2CF; letter-spacing:.35em; text-transform:uppercase; font-size:34px; text-shadow:0 3px 10px rgba(0,0,0,.8); padding-bottom:.15em; display:inline-block; }
+  .red { font-family:'Courier New',monospace; color:#E5484D; font-size:40px; letter-spacing:.08em; text-shadow:0 3px 12px rgba(0,0,0,.85); display:inline-block; padding-bottom:.15em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas><canvas id="wire" width="1920" height="1080"></canvas><div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div>
+  <div class="grade"></div><div class="vig"></div>
+  <div class="title" id="T1" style="top:170px"><div class="glitch" id="t1a">Flannan Isles</div><br><div class="sub" id="t1b">26 December 1900</div></div><div class="lbl" id="L1" style="left:1180px;top:640px">Eilean Mor · lighthouse</div><div class="lbl" id="L2" style="left:330px;top:770px">Isle of Lewis</div>
+  <div class="title" id="T3" style="top:860px"><div class="sub" id="t3">Outer Hebrides · Scotland</div></div>
+  <div class="title" id="T5" style="top:850px"><div class="red" id="t5">No one waiting at the landing.</div></div>
+  <div class="title" id="T6" style="top:120px"><div class="gold" id="t6" style="font-size:96px">The clock had stopped</div></div>
+  <div class="grain" id="grain"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+window.W = 1920; window.H = 1080;
+const VA = 0.25, DUR = 15.7;
+let _s = 11; const rnd = () => ((_s = (_s * 16807) % 2147483647) - 1) / 2147483646;
+const tl = gsap.timeline({ paused: true }); const hooks = []; const spans = []; window.CUTS = [];
+const showBetween = (el, a, b) => spans.push({ el: typeof el === 'string' ? document.querySelector(el) : el, a, b });
+hooks.push(t => spans.forEach(s => { s.el.style.visibility = (t >= s.a && t < s.b) ? 'visible' : 'hidden'; }));
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(1920, 1080, false); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const wireR = new THREE.WebGLRenderer({ canvas: document.getElementById('wire'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+wireR.setSize(1920, 1080, false); wireR.setPixelRatio(1); wireR.localClippingEnabled = true; wireR.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const FOG = new THREE.Color(0x2a3c42); scene.background = FOG; scene.fog = new THREE.FogExp2(FOG, 0.0048);
+const assetsReady = [];
+// free CC0 lighting (Poly Haven "quarry_01", overcast) for realistic reflections
+assetsReady.push(new HDRLoader().loadAsync('assets/quarry_01_1k.hdr').then(h => { h.mapping = THREE.EquirectangularReflectionMapping; scene.environment = h; scene.environmentIntensity = .55; }));
+const hemi = new THREE.HemisphereLight(0x9fc3cc, 0x1a2224, .6); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xcfe2e6, 1.6); key.position.set(-60, 80, 40); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 260 }); key.shadow.bias = -.0004; scene.add(key);
+const M = o => new THREE.MeshStandardMaterial(o);
+const add = (g, m, x = 0, y = 0, z = 0, p = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+function canvasTex(w, h, paint, rep = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const noiseFill = (g, w, h, base, cols, n, r0, r1, a) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.globalAlpha = a * rnd(); g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(rnd() * w, rnd() * h, r0 + rnd() * (r1 - r0), 0, 7); g.fill(); } g.globalAlpha = 1; };
+const rockT = canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#5d6466', ['#4a5052', '#737a7b', '#3d4244', '#6a6f63'], 4000, 1, 8, .5), 4);
+const grassT = canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#4f5b45', ['#5f6b4f', '#3f4a38', '#6b7358'], 4000, 1, 6, .5), 6);
+const plasterT = canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#7d796f', ['#6b675e', '#8c887d', '#5d5a52'], 3000, 2, 14, .35), 2);
+const woodT = new THREE.TextureLoader().load('assets/hardwood2_diffuse.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); });
+
+// ---- the sea (moving waves, deterministic) ----
+const seaG = new THREE.PlaneGeometry(900, 900, 220, 220).rotateX(-Math.PI / 2);
+const sea = new THREE.Mesh(seaG, M({ color: 0x163038, roughness: .28, metalness: .15 })); sea.receiveShadow = true; scene.add(sea);
+const base = seaG.attributes.position.array.slice();
+function waves(t) {
+  const p = seaG.attributes.position.array;
+  for (let i = 0; i < p.length; i += 3) { const x = base[i], z = base[i + 2];
+    p[i + 1] = Math.sin(x * .045 + t * 1.3) * 1.1 + Math.sin(z * .06 - t * 1.1) * .9 + Math.sin((x + z) * .13 + t * 2.4) * .35 + Math.sin((x - z) * .21 - t * 3.1) * .18; }
+  seaG.attributes.position.needsUpdate = true; seaG.computeVertexNormals();
+}
+
+// ---- the island: cliffs, grass top, lighthouse, keepers' buildings, flagpole ----
+const island = new THREE.Group(); scene.add(island);
+const cliffG = new THREE.CylinderGeometry(38, 46, 34, 64, 10); { const p = cliffG.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const a = Math.atan2(p[i + 2], p[i]); const r = 1 + Math.sin(a * 5) * .12 + Math.sin(a * 13 + 1) * .05 + (rnd() - .5) * .05; p[i] *= r; p[i + 2] *= r * .8; } cliffG.computeVertexNormals(); }
+add(cliffG, M({ map: rockT, roughness: .95 }), 0, 10, 0, island);
+const topG = new THREE.CircleGeometry(37, 64).rotateX(-Math.PI / 2); { const p = topG.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const a = Math.atan2(p[i + 2], p[i]); const r = 1 + Math.sin(a * 5) * .12 + Math.sin(a * 13 + 1) * .05; p[i] *= r; p[i + 2] *= r * .8; p[i + 1] = (1 - Math.hypot(p[i], p[i + 2]) / 40) * 4; } topG.computeVertexNormals(); }
+add(topG, M({ map: grassT, roughness: 1 }), 0, 27.05, 0, island);
+const white = M({ color: 0xe8e6df, roughness: .6 });
+const tower = new THREE.Group(); tower.position.set(4, 27, -6); island.add(tower);
+add(new THREE.CylinderGeometry(2.4, 3.1, 23, 32), white, 0, 11.5, 0, tower);
+add(new THREE.CylinderGeometry(3.6, 3.6, .5, 32), M({ color: 0x2b2f30, metalness: .6, roughness: .5 }), 0, 23.2, 0, tower);
+add(new THREE.CylinderGeometry(2.2, 2.2, 3.2, 16), M({ color: 0x9fb5b8, metalness: .2, roughness: .05, transparent: true, opacity: .55 }), 0, 25, 0, tower);
+add(new THREE.ConeGeometry(2.6, 2.2, 16), M({ color: 0x23282a, metalness: .5, roughness: .5 }), 0, 27.7, 0, tower);
+for (const [x, z, w, d] of [[-8, 2, 12, 6], [-8, -6, 8, 5], [10, 4, 7, 5]]) {
+  const b = new THREE.Group(); b.position.set(x, 27, z); island.add(b);
+  add(new THREE.BoxGeometry(w, 3.6, d), white, 0, 1.8, 0, b);
+  const roof = add(new THREE.CylinderGeometry(.01, d * .72, w, 4, 1).rotateZ(Math.PI / 2).rotateX(Math.PI / 4), M({ color: 0x3a3f42, roughness: .8 }), 0, 4.2, 0, b); roof.scale.y = .55;
+}
+const pole = add(new THREE.CylinderGeometry(.12, .16, 12, 8), M({ color: 0xd9d6cc, roughness: .6 }), 16, 33, 8, island);
+add(new THREE.BoxGeometry(2.6, .12, .12), M({ color: 0xd9d6cc }), 16, 37.5, 8, island);
+const ropeG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(16.2, 39, 8), new THREE.Vector3(16.3, 31, 8)]);
+const rope = new THREE.Line(ropeG, new THREE.LineBasicMaterial({ color: 0x111111 })); island.add(rope);
+// the east landing: stone steps down the cliff + a small crane
+const landing = new THREE.Group(); landing.position.set(30, 0, 22); landing.rotation.y = -.75; island.add(landing);
+for (let i = 0; i < 14; i++) add(new THREE.BoxGeometry(5, .8, 1.6), M({ map: rockT, color: 0xa0a29e, roughness: .9 }), 0, 1 + i * 1.9, -i * 1.5, landing);
+add(new THREE.BoxGeometry(9, 1.2, 7), M({ map: rockT, color: 0xa9aaa5, roughness: .9 }), 0, .9, 4, landing);
+add(new THREE.CylinderGeometry(.25, .25, 8, 8), M({ color: 0x2a2a2a, metalness: .7 }), -3, 5, 5, landing).rotation.z = .35;
+
+// ---- the relief ship Hesperus (simple steamer) + a faceless mannequin crewman (free Xbot model) ----
+const ship = new THREE.Group(); scene.add(ship);
+const dark = M({ color: 0x1b1f21, roughness: .7 }), deck = M({ map: woodT, roughness: .8 });
+add(new THREE.BoxGeometry(6, 3.4, 26), dark, 0, 1.2, 0, ship);
+const bow = add(new THREE.ConeGeometry(3.05, 7, 4, 1).rotateX(Math.PI / 2).rotateZ(Math.PI / 4), dark, 0, 1.2, -16, ship); bow.scale.set(1, .8, 1);
+add(new THREE.BoxGeometry(5.6, .3, 25), deck, 0, 3, 0, ship);
+add(new THREE.BoxGeometry(3.4, 2.6, 5), M({ color: 0xdedbd2, roughness: .6 }), 0, 4.4, 3, ship);
+add(new THREE.CylinderGeometry(.75, .8, 5, 16), M({ color: 0x8a2c22, roughness: .5 }), 0, 7.6, 4.5, ship);
+add(new THREE.CylinderGeometry(.14, .14, 13, 8), M({ color: 0x3a2a1a }), 0, 9, -7, ship);
+let crew = null, mixer = null;
+assetsReady.push(new GLTFLoader().loadAsync('assets/Xbot.glb').then(g => {
+  crew = g.scene; crew.scale.setScalar(1.9); crew.position.set(.6, 3.15, -9); crew.rotation.y = Math.PI;
+  crew.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = new THREE.MeshPhysicalMaterial({ color: 0xf2f2f2, roughness: .16, metalness: 0, clearcoat: 1, clearcoatRoughness: .08 }); } }); addWire(crew);
+  ship.add(crew); mixer = new THREE.AnimationMixer(crew); const idle = g.animations.find(a => /idle/i.test(a.name)) || g.animations[0]; if (idle) mixer.clipAction(idle).play();
+}));
+
+// ---- interior: keepers' room, window light beam, table, chair, stopped clock ----
+const room = new THREE.Group(); room.position.set(0, 300, 0); scene.add(room);
+const wallM = M({ map: plasterT, roughness: .95 });
+add(new THREE.BoxGeometry(16, .4, 14), deck, 0, 0, 0, room);
+add(new THREE.BoxGeometry(16, 9, .4), wallM, 0, 4.5, -7, room);
+add(new THREE.BoxGeometry(.4, 9, 14), wallM, -8, 4.5, 0, room);
+const winWall = new THREE.Group(); winWall.position.set(8, 4.5, 0); room.add(winWall);
+add(new THREE.BoxGeometry(.4, 9, 5), wallM, 0, 0, -4.5, winWall); add(new THREE.BoxGeometry(.4, 9, 5), wallM, 0, 0, 4.5, winWall);
+add(new THREE.BoxGeometry(.4, 3, 4), wallM, 0, -3, 0, winWall); add(new THREE.BoxGeometry(.4, 2.5, 4), wallM, 0, 3.25, 0, winWall);
+add(new THREE.BoxGeometry(.2, 3.5, .15), M({ color: 0x2b2b2b }), 0, .25, 0, winWall); add(new THREE.BoxGeometry(.2, .15, 4), M({ color: 0x2b2b2b }), 0, .25, 0, winWall);
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshBasicMaterial({ color: 0xdff2f2 })); glow.position.set(9.5, 4.8, 0); glow.rotation.y = -Math.PI / 2; room.add(glow);
+const sunIn = new THREE.SpotLight(0xd8f0f0, 900, 40, .55, .5, 1.6); sunIn.position.set(14, 9.5, 0); sunIn.target.position.set(-2, 0, 1); sunIn.castShadow = true; sunIn.shadow.mapSize.set(1024, 1024); room.add(sunIn); room.add(sunIn.target);
+{ const fill = new THREE.PointLight(0x5c7f86, 60, 30, 2); fill.position.set(-4, 6, 4); room.add(fill); }
+// volumetric beam: a soft additive cone from the window to the floor
+const beamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { c: { value: new THREE.Color(0x9fd0d4) } },
+  vertexShader: 'varying float vY; varying vec3 vN, vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
+  fragmentShader: 'uniform vec3 c; varying float vY; varying vec3 vN, vV; void main(){ float edge = pow(abs(dot(vN,vV)), 1.6); gl_FragColor = vec4(c, .32*edge*smoothstep(0.,.9,vY)); }' });
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 4.5, 15, 32, 1, true), beamM);
+beam.position.set(3.6, 2.6, .5); beam.rotation.z = -1.0; room.add(beam);
+add(new THREE.BoxGeometry(5, .3, 3), deck, -2, 3, -1, room); for (const [x, z] of [[-4.2, -2.2], [.2, -2.2], [-4.2, .2], [.2, .2]]) add(new THREE.BoxGeometry(.25, 3, .25), deck, x, 1.5, z, room);
+const chair = new THREE.Group(); chair.position.set(1.2, 0, 1.8); chair.rotation.y = -.6; room.add(chair);
+add(new THREE.BoxGeometry(1.8, .2, 1.8), deck, 0, 1.9, 0, chair); add(new THREE.BoxGeometry(1.8, 2.4, .2), deck, 0, 3.1, .85, chair);
+for (const [x, z] of [[-.8, -.8], [.8, -.8], [-.8, .8], [.8, .8]]) add(new THREE.BoxGeometry(.18, 1.9, .18), deck, x, .95, z, chair);
+const clock = new THREE.Group(); clock.position.set(-2, 6.4, -6.75); room.add(clock);
+add(new THREE.CylinderGeometry(1.1, 1.1, .2, 40).rotateX(Math.PI / 2), M({ color: 0x3a2a1a, roughness: .6 }), 0, 0, 0, clock);
+add(new THREE.CircleGeometry(.95, 40), M({ color: 0xe9e2cc, roughness: .8 }), 0, 0, .11, clock);
+for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; add(new THREE.BoxGeometry(.06, .18, .02), M({ color: 0x111111 }), Math.sin(a) * .8, Math.cos(a) * .8, .12, clock).rotation.z = -a; }
+const hand = (len, w, ang) => { const h = add(new THREE.BoxGeometry(w, len, .03), M({ color: 0x111111 }), 0, 0, .14, clock); h.geometry.translate(0, len / 2, 0); h.rotation.z = -ang; };
+hand(.5, .07, 2.0); hand(.75, .04, 4.4);   // frozen hands
+const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 900 }, (_, i) => i % 3 === 0 ? -1 + rnd() * 9 : i % 3 === 1 ? rnd() * 8 : -4 + rnd() * 8), 3)),
+  new THREE.PointsMaterial({ color: 0xdfeeee, size: .04, transparent: true, opacity: .6 })); room.add(dust);
+
+// ---- wireframe build-in (Fern signature): every mesh gets glowing edge lines on layer 1
+const wireMat = new THREE.LineBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false });
+const sweep = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0); wireMat.clippingPlanes = [sweep];
+function addWire(root) { root.traverse(o => { if (o.isMesh && !o.userData.noWire && o.geometry) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), wireMat); l.layers.set(1); l.userData.noWire = true; o.add(l); } }); }
+[island, ship, room].forEach(addWire);
+// ---- red perspective-grid map (Fern map / Goretska grid card), its own little world at y = -500
+const map = new THREE.Group(); map.position.set(0, -500, 0); scene.add(map);
+const grid = new THREE.GridHelper(600, 60, 0xff3030, 0xb01818); grid.material.transparent = true; grid.material.opacity = .9; map.add(grid);
+const glowF = new THREE.Mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a0303 })); glowF.position.y = -.2; map.add(glowF);
+const red = new THREE.LineBasicMaterial({ color: 0xff5050 });
+const loop = (pts, sx, sz, sc) => new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(sx + x * sc, .2, sz + z * sc))), red);
+const lewis = [[0, 0], [10, -14], [24, -18], [34, -8], [40, 10], [36, 30], [22, 44], [6, 40], [-4, 24], [-6, 8]];
+map.add(loop(lewis, 40, -10, 2.2));
+const isle = [[0, 0], [3, -2], [6, 0], [5, 3], [1, 3]]; [[-110, -40], [-104, -30], [-116, -28]].forEach(([x, z]) => map.add(loop(isle, x, z, 1.6)));
+const route = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(40, .3, 30), new THREE.Vector3(-20, .3, -10), new THREE.Vector3(-105, .3, -35)]), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 4, gapSize: 3 }));
+route.computeLineDistances(); map.add(route);
+const pin = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff3b3b })); pin.position.set(-108, 2, -34); map.add(pin);
+
+// ---- camera plan: slow, smooth Fern moves (the camera move is the edit) ----
+const cam = new THREE.PerspectiveCamera(35, 16 / 9, .1, 2000);
+const v = (x, y, z) => new THREE.Vector3(x, y, z), L = (a, b, k) => a + (b - a) * k, sm = k => k * k * (3 - 2 * k);
+const SH = [
+  [0, 3.5, k => [v(L(10, -40, sm(k)), -500 + L(48, 40, k), L(150, 120, k)), v(L(-30, -70, sm(k)), -500, L(-20, -30, k))]],   // red grid map + glitch title
+  [3.5, 6.2, k => { const a = L(-.9, -.4, sm(k)); return [v(Math.sin(a) * 120, L(62, 54, k), Math.cos(a) * 120), v(2, 30, 0)]; }],   // island builds from wireframe                                  // behind the crewman on the ship, island ahead
+  [6.2, 8.6, k => [v(0, 0, 0), v(0, 30, 0)]],   // over the glossy crewman's shoulder on the relief ship
+  [8.6, 10.1, k => [v(L(30, 27, k), 36, L(22, 18, k)), v(16, 36, 8)]],                                              // empty flagpole
+  [10.1, 12.5, k => [v(L(56, 50, k), L(14, 12, k), L(48, 44, k)), v(28, 6, 20)]],                                    // the empty landing
+  [12.5, 15.7, k => [v(L(4.5, .2, sm(k)), 300 + L(5.5, 6.2, k), L(9, 2.2, sm(k))), v(L(-1, -2, k), 300 + L(4.2, 6.3, sm(k)), -6.8)]], // inside, push to the clock
+];
+SH.forEach(([a]) => window.CUTS.push(a));
+// ship position: approaching the island
+const shipAt = t => { const k = Math.min(1, t / 15); return [L(70, 62, k), L(-110, -96, k)]; };
+
+hooks.push(t => {
+  waves(t);
+  const [sx, sz] = shipAt(t); ship.position.set(sx, Math.sin(t * 1.4) * .5 + .4, sz); ship.rotation.set(Math.sin(t * 1.1) * .03, Math.atan2(sx, sz), Math.sin(t * 1.4 + 1) * .05);
+  rope.position.x = Math.sin(t * 2.2) * .15;
+  if (mixer) mixer.setTime(t);
+  const s = SH.find(([a, b]) => t >= a && t < b) || SH[SH.length - 1];
+  const k = Math.min(1, Math.max(0, (t - s[0]) / (s[1] - s[0]))); const [p, l] = s[2](k, t);
+  if (s[0] === 6.2 && crew) {   // over the shoulder of the glossy mannequin at the bow, island ahead
+    ship.updateMatrixWorld(true); const cw = new THREE.Vector3(); crew.getWorldPosition(cw);
+    const d = new THREE.Vector3(-cw.x, 0, -cw.z).normalize(), side = new THREE.Vector3(d.z, 0, -d.x);
+    p.copy(cw).addScaledVector(d, -2.6 + k * .4).addScaledVector(side, 0.9); p.y = cw.y + 3.25 + Math.sin(t * 1.4) * .1; l.set(0, 12, 0);
+  } else if (s[0] === 6.2) { const d = new THREE.Vector3(-sx, 0, -sz).normalize(); p.set(sx - d.x * (30 - 4 * k) + d.z * 7, 15 + Math.sin(t * 1.4) * .4, sz - d.z * (30 - 4 * k) - d.x * 7); l.set(0, 26, 0); }
+  cam.position.copy(p); cam.lookAt(l);
+  const inside = s[0] === 12.5, onMap = s[0] === 0;
+  // wireframe build-in on the island shot and the interior: lines sweep up, then the solid render fades in
+  const build = (s[0] === 3.5 || s[0] === 12.5) ? Math.min(1, (t - s[0]) / 1.6) : 1;
+  sweep.constant = inside ? 300 + L(-2, 10, Math.min(1, build / .6)) : L(-5, 60, Math.min(1, build / .6));
+  document.getElementById('gl').style.opacity = onMap ? 1 : sm(Math.min(1, Math.max(0, (build - .45) / .55)));
+  document.getElementById('wire').style.opacity = build < 1 ? 1 - sm(Math.max(0, (build - .75) / .25)) : 0; scene.fog.density = inside ? 0.002 : 0.0048; scene.background = inside ? new THREE.Color(0x0c1214) : FOG;
+  map.visible = onMap; key.intensity = inside ? 0 : 1.6; hemi.intensity = inside ? .16 : .6; scene.environmentIntensity = inside ? .2 : .55; renderer.toneMappingExposure = inside ? 1.5 : .9; sea.visible = island.visible = ship.visible = !inside && !onMap; room.visible = inside;
+  if (onMap) { scene.background = new THREE.Color(0x050505); scene.fog.density = 0.0012; }
+  dust.rotation.y = t * .03;
+  if (onMap) { cam.updateMatrixWorld(); const pp = pin.getWorldPosition(new THREE.Vector3()).project(cam), lp = new THREE.Vector3(40, -500, 30).project(cam);
+    // pin labels to 3D points but keep them fully inside the frame (QA caught one sliding off the edge)
+    const place = (id, q) => { const el = document.getElementById(id), w = el.offsetWidth || 400;
+      const x = Math.min(1920 - w - 60, Math.max(60, (q.x + 1) / 2 * 1920 + 24)), y = Math.min(1080 - 190, Math.max(160, (1 - q.y) / 2 * 1080 - 14));
+      Object.assign(el.style, { left: x + 'px', top: y + 'px' }); };
+    place('L1', pp); place('L2', lp); }
+  cam.layers.set(0); renderer.render(scene, cam);
+  if (build < 1) { cam.layers.set(1); wireR.render(scene, cam); cam.layers.set(0); } else wireR.clear();
+});
+
+// ---- titles, in the Fern-viral look (gold serif, typewriter, red typewriter line) ----
+showBetween('#T1', .4, 3.5); tl.fromTo('#t1a', { opacity: 0 }, { opacity: 1, duration: .25 }, .4);
+hooks.push(t => { const el = document.getElementById('t1a'), f = Math.floor(t * 24), g = (t > .4 && t < .9) || (f % 37 === 0) ? 1 : 0;   // RGB-split glitch on entry + a flick now and then
+  el.style.textShadow = g ? `${(f % 3 - 1) * 8}px 0 rgba(255,40,40,.9), ${-(f % 3 - 1) * 8}px 0 rgba(40,200,255,.9)` : '0 0 18px rgba(255,60,60,.35)';
+  el.style.transform = g ? `translateX(${(f % 5 - 2) * 3}px)` : 'none'; });
+showBetween('#L1', 1.6, 3.5); showBetween('#L2', 1.9, 3.5);
+tl.fromTo('#t1b', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }, 1.3);
+showBetween('#T3', 6.9, 8.6); tl.fromTo('#t3', { opacity: 0 }, { opacity: 1, duration: .5 }, 6.9);
+showBetween('#T5', 10.6, 12.5); { const el = document.getElementById('t5'), full = el.textContent; hooks.push(t => { const n = Math.max(0, Math.min(full.length, Math.floor((t - 10.6) * 26))); el.textContent = full.slice(0, n) || ' '; }); }
+showBetween('#T6', 14.0, 15.7); tl.fromTo('#t6', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, 14.0);
+hooks.push(t => { const f = Math.floor(t * 24); document.getElementById('grain').style.transform = `translate(${(f * 37) % 80}px, ${(f * 53) % 80}px)`; });
+
+window.DARK_OK = [[0, 3.6], [12.5, 13.7]];   // intentional dark stretches (grid map card, interior wireframe build-in) so QA doesn't call them black frames
+window.DUR = DUR;
+window.seek = t => { tl.seek(Math.min(t, DUR - 1e-4), false); hooks.forEach(fn => fn(t)); };
+window.READY = Promise.all([document.fonts.ready, ...assetsReady]).then(() => window.seek(0));
+window.seek(0);
+</script>
+</body>
+</html>
