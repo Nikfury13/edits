@@ -1,0 +1,40 @@
+{
+  "name": "md-style-lab",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Money Degree Style Lab: copy any video style with Antigravity, free.",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "measure": "node skills/style-cloner/scripts/measure.mjs",
+    "render": "node skills/render-engine/scripts/render.mjs",
+    "sfx": "node skills/render-engine/scripts/sfx.mjs",
+    "tts": "node skills/render-engine/scripts/tts.mjs",
+    "mix": "node skills/render-engine/scripts/mix.mjs",
+    "qa": "node skills/qa-critic/scripts/qa.mjs",
+    "music": "node skills/render-engine/scripts/music.mjs",
+    "photos": "node skills/render-engine/scripts/photos.mjs",
+    "assets": "node skills/scene-3d/scripts/assets.mjs",
+    "audition": "node skills/render-engine/scripts/voice-audition.mjs",
+    "autocue": "node skills/render-engine/scripts/autocue.mjs",
+    "voice-import": "node skills/render-engine/scripts/voice-import.mjs",
+    "dna": "node skills/style-master/scripts/dna.mjs",
+    "hear": "node skills/style-master/scripts/hear.mjs",
+    "camera": "node skills/style-master/scripts/camera.mjs",
+    "look": "node skills/style-master/scripts/look.mjs",
+    "forge": "node skills/style-master/scripts/forge.mjs",
+    "voice-dna": "node skills/style-master/scripts/voice-dna.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.13.0",
+    "puppeteer-core": "24.10.0",
+    "three": "0.180.0",
+    "ffmpeg-static": "5.2.0",
+    "ffprobe-static": "3.1.0"
+  },
+  "optionalDependencies": {
+    "kokoro-js": "1.2.1",
+    "@huggingface/transformers": "^3.5.1",
+    "@imgly/background-removal-node": "1.4.5"
+  }
+}
