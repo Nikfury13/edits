@@ -1,0 +1,301 @@
+{
+ "name": "RICKPRO",
+ "createdAt": "2026-12-08T11:49:17.164Z",
+ "references": [
+  "How_One_Cart_Stopped_an_Entire_Army_i4hY",
+  "Levels_of_Pirate_Cannonballs_lnYLIWP2l-I",
+  "The_Ancient_Jar_That_Warned_an_Empire_VS",
+  "The_Burglar_Who_Only_Moved_Furniture_nzb",
+  "The_Instinct_That_Makes_You_Crash_aD73ka",
+  "The_Job_Nobody_Wants_in_Japan_0m6G8pDtzN",
+  "The_Pink_Prison_Cell_Experiment_HxqtHI62",
+  "The_Prisoner_Who_Tunneled_Into_a_Bank_7d",
+  "The_Strangest_Tree_of_World_War_I_uvpU0e",
+  "The_Window_That_Breaks_Japan_s_Gambling_",
+  "This_Shape_Saved_Roller_Coasters_QlDPMzG",
+  "What_the_Grave_Bell_Really_Meant_GM9UKnZ",
+  "Why_Astronauts_Can_t_Flush_in_Space_NpRA",
+  "Why_Cashiers_Keep_Winning_The_Lottery_VK",
+  "Why_Drivers_Started_Filming_The_Road_e9N",
+  "Why_Perfect_Railroads_Don_t_Work_7xS87iA",
+  "Why_Sailors_Carried_Storm_Oil_Mz72MuPgnG",
+  "Why_Samurai_Feared_The_Flying_Thunder_R-",
+  "Why_the_Second_Draw_Always_Wins_LC8hYwUZ",
+  "Your_Brain_s_Secret_Idea_Zone_PL-Yro2meY"
+ ],
+ "targets": {
+  "loud": {
+   "label": "Loudness (LUFS)",
+   "median": -14,
+   "min": -15.6,
+   "max": -14,
+   "bandLow": -15.936,
+   "bandHigh": -13.664,
+   "weight": 1,
+   "n": 20
+  },
+  "sfxDensity": {
+   "label": "SFX events per 10 s",
+   "median": 6.3,
+   "min": 4.5,
+   "max": 9.57,
+   "bandLow": 3.486,
+   "bandHigh": 10.584,
+   "weight": 2,
+   "n": 20
+  },
+  "sfxLevel": {
+   "label": "SFX level vs voice (dB)",
+   "median": 2.01,
+   "min": 0.33,
+   "max": 3.84,
+   "bandLow": 0,
+   "bandHigh": 4.542,
+   "weight": 1.5,
+   "n": 20
+  },
+  "sfxBright": {
+   "label": "SFX centroid (Hz)",
+   "median": 1009,
+   "min": 713,
+   "max": 2006,
+   "bandLow": 454.4,
+   "bandHigh": 2264.6,
+   "weight": 1,
+   "n": 20
+  },
+  "sfxAttack": {
+   "label": "SFX attack (ms)",
+   "median": 48,
+   "min": 24,
+   "max": 72,
+   "bandLow": 14.4,
+   "bandHigh": 81.6,
+   "weight": 0.5,
+   "n": 20
+  },
+  "bed": {
+   "label": "Bed level vs voice (dB)",
+   "median": -28.81,
+   "min": -31.6,
+   "max": -26.1,
+   "bandLow": -32.7,
+   "bandHigh": -25,
+   "weight": 1,
+   "n": 20
+  },
+  "moves": {
+   "label": "Camera moves per min",
+   "median": 32.5,
+   "min": 13.32,
+   "max": 41.8,
+   "bandLow": 7.624,
+   "bandHigh": 47.496,
+   "weight": 2,
+   "n": 20
+  },
+  "moving": {
+   "label": "Camera moving share",
+   "median": 0.81,
+   "min": 0.65,
+   "max": 0.93,
+   "bandLow": 0.594,
+   "bandHigh": 0.986,
+   "weight": 1.5,
+   "n": 20
+  },
+  "moveLen": {
+   "label": "Median move length (s)",
+   "median": 1.2,
+   "min": 0.93,
+   "max": 2.53,
+   "bandLow": 0.61,
+   "bandHigh": 2.85,
+   "weight": 1,
+   "n": 20
+  },
+  "zoomFast": {
+   "label": "Fast zoom speed p90 (%/s)",
+   "median": 60.94,
+   "min": 31.77,
+   "max": 88.09,
+   "bandLow": 20.506,
+   "bandHigh": 99.354,
+   "weight": 1,
+   "n": 20
+  },
+  "shake": {
+   "label": "Handheld shake",
+   "median": 8.43,
+   "min": 3.047,
+   "max": 13.538,
+   "bandLow": 0.949,
+   "bandHigh": 15.636,
+   "weight": 0.5,
+   "n": 20
+  },
+  "complex": {
+   "label": "Visual complexity index",
+   "median": 76.34,
+   "min": 62.56,
+   "max": 81.59,
+   "bandLow": 58.754,
+   "bandHigh": 85.396,
+   "weight": 2,
+   "n": 20
+  },
+  "edges": {
+   "label": "Edge density",
+   "median": 0.354,
+   "min": 0.241,
+   "max": 0.485,
+   "bandLow": 0.192,
+   "bandHigh": 0.534,
+   "weight": 1,
+   "n": 20
+  },
+  "color": {
+   "label": "Colourfulness",
+   "median": 0.725,
+   "min": 0.399,
+   "max": 0.905,
+   "bandLow": 0.298,
+   "bandHigh": 1.006,
+   "weight": 1,
+   "n": 20
+  },
+  "accent": {
+   "label": "Overlay accent coverage",
+   "median": 0.027,
+   "min": 0.001,
+   "max": 0.151,
+   "bandLow": 0,
+   "bandHigh": 0.181,
+   "weight": 1,
+   "n": 20
+  },
+  "dof": {
+   "label": "Depth-of-field ratio",
+   "median": 2.592,
+   "min": 2.005,
+   "max": 3.791,
+   "bandLow": 1.648,
+   "bandHigh": 4.148,
+   "weight": 1,
+   "n": 20
+  },
+  "change": {
+   "label": "Picture change per second",
+   "median": 0.378,
+   "min": 0.258,
+   "max": 0.446,
+   "bandLow": 0.22,
+   "bandHigh": 0.484,
+   "weight": 1,
+   "n": 20
+  },
+  "artic": {
+   "label": "Narration pace (syll/s)",
+   "median": 5.14,
+   "min": 4.78,
+   "max": 5.44,
+   "bandLow": 4.648,
+   "bandHigh": 5.572,
+   "weight": 1.5,
+   "n": 20
+  },
+  "pauses": {
+   "label": "Pauses per min",
+   "median": 21.42,
+   "min": 10.88,
+   "max": 27.29,
+   "bandLow": 7.598,
+   "bandHigh": 30.572,
+   "weight": 1,
+   "n": 20
+  },
+  "pitchRange": {
+   "label": "Voice pitch range (semitones)",
+   "median": 13.99,
+   "min": 12.74,
+   "max": 14.55,
+   "bandLow": 12.378,
+   "bandHigh": 14.912,
+   "weight": 1,
+   "n": 20
+  }
+ },
+ "soundTypes": {
+  "bloop/drip/bubble": 278,
+  "hiss/air/sizzle": 376,
+  "texture/other": 915,
+  "wet squelch/splash/cloth": 48,
+  "thud/impact": 203,
+  "falling sweep": 118,
+  "whoosh/swish": 106,
+  "riser/sweep up": 271,
+  "ding/chime/tone": 4,
+  "rumble/drone/low bed": 21,
+  "scrape/friction/rattle": 33,
+  "boom/heavy impact": 13,
+  "rumble/engine": 8,
+  "snap/pop": 6,
+  "tick/click": 6
+ },
+ "cameraMoves": {
+  "push-in": {
+   "n": 300,
+   "seconds": 587.86
+  },
+  "pan-left": {
+   "n": 28,
+   "seconds": 27.01
+  },
+  "roll-cw": {
+   "n": 35,
+   "seconds": 35.39
+  },
+  "pull-out": {
+   "n": 165,
+   "seconds": 206.22
+  },
+  "roll-ccw": {
+   "n": 55,
+   "seconds": 63.89
+  },
+  "tilt-up": {
+   "n": 15,
+   "seconds": 14.94
+  },
+  "pan-right": {
+   "n": 23,
+   "seconds": 23.41
+  },
+  "tilt-down": {
+   "n": 11,
+   "seconds": 9.61
+  }
+ },
+ "bedTones": {},
+ "voice": {
+  "f0MedianHz": 196,
+  "f0RangeSemitones": 13.99,
+  "f0StdSemitones": 5.23,
+  "syllablesPerSec": 4.27,
+  "articulationRate": 5.14,
+  "pausesPerMin": 21.42,
+  "meanPauseSec": 0.17,
+  "p90PauseSec": 0.23,
+  "speechShare": 0.83,
+  "spectralCentroidHz": 559,
+  "emphasisPerMin": 3.73,
+  "timingRegularityCV": 0.41
+ },
+ "artifacts": "refs\\rickpro\\dna",
+ "toolsOk": {
+  "ears": true,
+  "camera": true,
+  "look": true,
+  "voice": true
+ }
+}
