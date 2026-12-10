@@ -1,0 +1,26 @@
+{
+  "backdrop": {
+    "studioTop": "#2B93DE",
+    "studioMid": "#57BDEB",
+    "studioGlow": "#8CD4E4",
+    "studioBottom": "#B8E7DB"
+  },
+  "materials": {
+    "woodLight": "#E9B777",
+    "woodDark": "#977156",
+    "steelBright": "#D8D6D6",
+    "steelDark": "#474F56",
+    "brass": "#C6B584",
+    "rubber": "#1F1E16",
+    "skinWarm": "#D18F6F",
+    "muscleRed": "#A05459"
+  },
+  "overlays": {
+    "arrowGreen": "#2FD35B",
+    "arrowCyan": "#00FFFF",
+    "guideYellow": "#FFE600",
+    "guideMagenta": "#FF33CC",
+    "bracketRed": "#E0262D",
+    "captionWhite": "#FFFFFF"
+  }
+}

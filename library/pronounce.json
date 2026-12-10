@@ -1,0 +1,3 @@
+{
+  "_help": "Words the voice says wrong -> how to spell them so it says them right. Example: \"Flannan\": \"Flannen\". Used by tts.mjs only; captions keep your spelling."
+}

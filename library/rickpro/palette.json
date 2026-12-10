@@ -1,0 +1,32 @@
+{
+  "cast": {
+    "headFill": "#F8F7F3",
+    "headShade": "#DCDAD3",
+    "inkOutline": "#1B1B1D",
+    "gusHeadOutline": "#FF6B00",
+    "gusHardHat": "#FACC15",
+    "gusHardHatShade": "#EAB308",
+    "gusGoggleLens": "#7DD3FC",
+    "gusShirt": "#334155",
+    "gusOveralls": "#2563EB",
+    "outfitColors": ["#2F5DA8", "#8B1E3F", "#16A085", "#D98245", "#475569", "#E1B12C"]
+  },
+  "world3D": {
+    "skyBlueTop": "#2B6CB0",
+    "skyBlueMid": "#5B9BD5",
+    "skyHorizonWarm": "#E6D0B4",
+    "cloudWhite": "#F6EEE2",
+    "grassBright": "#73844C",
+    "woodWarm": "#A17351",
+    "sandstone": "#C5AF91",
+    "stoneSlate": "#4B5469",
+    "nightNavy": "#1B2146",
+    "dangerRed": "#B65F58",
+    "accentGold": "#E4985C"
+  },
+  "captions": {
+    "fill": "#FFFFFF",
+    "stroke": "#111111",
+    "shadow": "rgba(0,0,0,0.55)"
+  }
+}

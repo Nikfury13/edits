@@ -1,0 +1,81 @@
+{
+  "style": "rickpro",
+  "renderer": "skills/render-engine/template/characters.js (MDCast.make)",
+  "compositeTemplate": "skills/render-engine/template/hybrid.html",
+  "signatureLead": {
+    "id": "gus",
+    "name": "Gus",
+    "appearsInEveryVideo": true,
+    "description": "Signature channel host: white round head (#F8F7F3) with bright orange outline (#FF6B00), yellow hard hat (#FACC15) with round goggles (#7DD3FC lenses), thick dark brows, expressive eyes, dark slate shirt (#334155) with cobalt overalls (#2563EB), thin black stick limbs.",
+    "spec": {
+      "hat": "hardhat",
+      "hatColor": "#FACC15",
+      "goggles": true,
+      "headStroke": "#FF6B00",
+      "outfit": "overalls",
+      "color": "#334155",
+      "trim": "#2563EB"
+    },
+    "defaultPose": {
+      "expr": "smug",
+      "armL": "down",
+      "armR": "point",
+      "walk": 0,
+      "flip": false
+    }
+  },
+  "supportingCast": {
+    "skeptic": {
+      "name": "Victor",
+      "role": "Rival, critic, or skeptical official",
+      "spec": {
+        "hat": "bowler",
+        "outfit": "vest",
+        "color": "#8B1E3F",
+        "trim": "#E1B12C",
+        "mustache": true
+      }
+    },
+    "scholar": {
+      "name": "Lin",
+      "role": "Historical inventor or court advisor",
+      "spec": {
+        "hat": "scholar",
+        "outfit": "robe",
+        "color": "#2F5DA8",
+        "trim": "#E1B12C"
+      }
+    },
+    "worker": {
+      "name": "Milo",
+      "role": "Crew member, operator, or bystander",
+      "spec": {
+        "hat": "newsboy",
+        "outfit": "shirt",
+        "color": "#16A085",
+        "hair": "#4A3222"
+      }
+    },
+    "boss": {
+      "name": "Mr. Mercer",
+      "role": "Authority figure, boss, or buyer",
+      "spec": {
+        "hat": "top",
+        "outfit": "jacket",
+        "color": "#1F2937",
+        "trim": "#C0392B",
+        "mustache": true
+      }
+    },
+    "guard": {
+      "name": "Arthur",
+      "role": "Soldier, guard, or officer",
+      "spec": {
+        "hat": "helmet",
+        "outfit": "armor",
+        "color": "#64748B",
+        "trim": "#E1B12C"
+      }
+    }
+  }
+}
